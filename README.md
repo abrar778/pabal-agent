@@ -42,11 +42,16 @@ stale timestamp → `timestamp_out_of_range`. All pass.
    unsigned POST to `/execute` → 4xx.
 
 ## Deploy note (2026-12-02)
-First deploy served the standalone `server.mjs` instead of the `api/` functions
-(GET /health worked, POST /execute hung with 0 bytes — while POST to pabal.ai
-from the same VM answered in ~1s, so the hang was Vercel-side). Fix: `server.mjs`
-and the `main`/`start` fields were removed from this repo; the functions in
-`api/` are now the only server code. Redeploy is automatic on push to main.
+First deploy (commit 09edd97) went live and works: GET /health 200, POST /execute
+answers 401 `missing_signature_headers` in 156 ms from a clean network (ReqBin).
+The POST "hang" seen from this VM was the VM's egress proxy, NOT Vercel
+(POST to httpbin.org hung from the VM too, while POST to pabal.ai worked).
+Do NOT remove `server.mjs` / `main` / `start`: Vercel's build for this project
+requires a server entrypoint — without it the build fails with
+`[BUILD_FAILED] No entrypoint found in "/vercel/path0"` (commits 9019348 and
+9864863 both failed this way; the live site stayed on 09edd97). The `api/`
+functions are inert in this deployment; the server in `server.mjs` handles
+`/health` and `/execute` at the root. No rewrites: they would break root routing.
 
 ## Env (optional)
 - `PABAL_BROKER_ADDRESS` — pin Pabal's broker wallet once known. Until it is set,
