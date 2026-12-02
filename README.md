@@ -15,8 +15,12 @@ Contract: https://app.pabal.ai/build.md
 ## Layout (Vercel serverless)
 - `api/health.js`, `api/execute.js` — Vercel functions (memory 128 MB, see `vercel.json`)
 - `lib/agent.js` — shared core (verification + actions)
-- `server.mjs` — standalone server, same core (local test / Fly.io fallback)
-- `package.json` — `ethers` for `verifyMessage`
+- `vercel.json` — rewrites `/health` → `/api/health`, `/execute` → `/api/execute`,
+  so the Pabal endpoint is the bare domain (the `/api/*` paths work too)
+- Standalone server (local test / Fly.io fallback) lives OUTSIDE this repo at
+  `~/workspace/giwa-farm/pabal-agent-standalone/` — it must not be in the repo:
+  Vercel picked it up as the site's server on the first deploy, and its POST
+  body reading hangs on Vercel (GET worked, POST /execute timed out).
 
 ## Local test (verified 2026-12-02)
 ```
@@ -34,8 +38,15 @@ stale timestamp → `timestamp_out_of_range`. All pass.
 3. vercel.com → Continue with GitHub → Add New Project → Import `pabal-agent` → Deploy.
 4. Result URL `https://<project>.vercel.app` is the `PABAL_ENDPOINT`.
    (Vercel serves `/api/health` and `/api/execute` — the endpoint root is the project URL.)
-5. Verify: `curl https://<project>.vercel.app/api/health` → 2xx;
-   unsigned POST to `/api/execute` → 4xx.
+5. Verify: `curl https://<project>.vercel.app/health` → 2xx;
+   unsigned POST to `/execute` → 4xx.
+
+## Deploy note (2026-12-02)
+First deploy served the standalone `server.mjs` instead of the `api/` functions
+(GET /health worked, POST /execute hung with 0 bytes — while POST to pabal.ai
+from the same VM answered in ~1s, so the hang was Vercel-side). Fix: `server.mjs`
+and the `main`/`start` fields were removed from this repo; the functions in
+`api/` are now the only server code. Redeploy is automatic on push to main.
 
 ## Env (optional)
 - `PABAL_BROKER_ADDRESS` — pin Pabal's broker wallet once known. Until it is set,

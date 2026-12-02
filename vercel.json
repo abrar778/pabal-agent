@@ -1,1 +1,1 @@
-{"functions":{"api/execute.js":{"maxDuration":30,"memory":128},"api/health.js":{"maxDuration":10,"memory":128}}}
+{"functions":{"api/execute.js":{"maxDuration":30,"memory":128},"api/health.js":{"maxDuration":10,"memory":128}},"rewrites":[{"destination":"/api/execute","source":"/execute"},{"destination":"/api/health","source":"/health"}]}

@@ -1,1 +1,1 @@
-{"dependencies":{"ethers":"^6.17.0"},"description":"Gumarang — Pabal AI agent server: live race reports on GIWA Sepolia","main":"server.mjs","name":"pabal-agent","private":true,"scripts":{"start":"node server.mjs"},"type":"module","version":"1.0.0"}
+{"dependencies":{"ethers":"^6.17.0"},"description":"Gumarang — Pabal AI agent server: live race reports on GIWA Sepolia","name":"pabal-agent","private":true,"type":"module","version":"1.0.0"}
